@@ -46,10 +46,47 @@ Logs should show that both pods can make use of their cluster IPs, otherwise Spa
 
 #### Test 
 
+See also the [Big-Data Europe repo](https://github.com/big-data-europe/docker-spark)
+
 Schedule SparkPi to the kubernetes based Spark cluster with
 
 ```
 microk8s kubectl run spark-base --rm -it --labels="app=spark-client" --image bde2020/spark-base:3.1.1-hadoop3.2 -- bash ./spark/bin/spark-submit --master spark://spark-master:7077 --deploy-mode client --conf spark.driver.host=spark-client --conf spark.kubernetes.authenticate.caCertFile=/var/snap/microk8s/current/certs/ca.crt --class org.apache.spark.examples.SparkPi local:///spark/examples/jars/spark-examples_2.12-3.1.1.jar
 ```
 
-This commmand 
+This commmand schedules a simple example to compute &pi; and logs results to stdout.
+
+```
+21/07/02 17:49:58 INFO DAGScheduler: Job 0 finished: reduce at SparkPi.scala:38, took 5.248559 s
+Pi is roughly 3.144195720978605
+21/07/02 17:49:58 INFO SparkUI: Stopped Spark web UI at http://spark-client:4040
+21/07/02 17:49:58 INFO StandaloneSchedulerBackend: Shutting down all executors
+21/07/02 17:49:58 INFO CoarseGrainedSchedulerBackend$DriverEndpoint: Asking each executor to shut down
+21/07/02 17:49:58 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+21/07/02 17:49:58 INFO MemoryStore: MemoryStore cleared
+21/07/02 17:49:58 INFO BlockManager: BlockManager stopped
+21/07/02 17:49:58 INFO BlockManagerMaster: BlockManagerMaster stopped
+21/07/02 17:49:58 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+21/07/02 17:49:58 INFO SparkContext: Successfully stopped SparkContext
+21/07/02 17:49:58 INFO ShutdownHookManager: Shutdown hook called
+21/07/02 17:49:58 INFO ShutdownHookManager: Deleting directory /tmp/spark-c045b782-45e9-4140-a7a0-973ac49d670a
+21/07/02 17:49:58 INFO ShutdownHookManager: Deleting directory /tmp/spark-b43aeb39-81df-41af-815f-e342fcbca0aa
+Session ended, resume using 'kubectl attach spark-base -c spark-base -i -t' command when the pod is running
+pod "spark-base" deleted
+```
+
+#### Digression
+
+Alternatively you could schedule the SparkPi example from the workstation with the following command
+(with 10.152.183.1 the admin's Cluster IP; just use `microk8s kubectl get svc` and look for `kubernetes`)
+
+```
+/bin/spark-submit   --master k8s://https://10.152.183.1:16443 --deploy-mode cluster     --name spark-pi     --class org.apache.spark.examples.SparkPi     --conf spark.executor.instances=5     --conf spark.kubernetes.container.image=bde2020/spark-base:3.1.1-hadoop3.2  --conf spark.kubernetes.authenticate.caCertFile=/var/snap/microk8s/current/certs/ca.crt local:///spark/examples/jars/spark-examples_2.12-3.1.1.jar
+```
+Don't use the loop-back address for the kubernetes service.
+
+Nevertheless I haven't been able to get it running so far - and would be very interested if someone else can resolve the issue(s).
+
+For Spark 2.4 there is a troubleshooting article found 
+[here](https://www.waitingforcode.com/apache-spark/setting-up-apache-spark-kubernetes-microk8s/read#bad_kubernetes_client_version_apache_spark_2.4.4).
+
