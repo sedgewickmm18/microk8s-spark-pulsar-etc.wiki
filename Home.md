@@ -77,7 +77,24 @@ pod "spark-base" deleted
 
 #### Digression
 
-Alternatively you could schedule the SparkPi example from the workstation with the following command
+Expose the calico network to the local laptop with
+
+`microk8s enable host-access`
+
+and equip the Spark master with a cluster IP.
+For the latter export the service definition with `microk8s kubectl get svc spark-master -o yaml > spark-master-svc`. Then delete (!) the spark master service with `microk8s kubectl delete svc spark-master`. Now choose a suitable clusterIP, i.e. find an IP in the 
+class A network (10.*.*.*) that is unused yet. Edit the spark-master-svc definition file and replace the clusterIP of None with the one
+you've just selected. Now recreate the spark master service with `microk8s kubectl create -f spark-master-svc`.
+
+Furthermore we check that we have direct access to the kubernetes API server from a laptop shell with
+
+```
+export TOKEN=$(microk8s kubectl get secrets -o jsonpath="{.items[?(@.metadata.annotations['kubernetes\.io/service-account\.name']=='default')].data.token}"|base64 --decode)
+export APISERVER="https://"$(microk8s kubectl get svc kubernetes -o jsonpath="{.spec.clusterIP}")
+curl --cacert /var/snap/microk8s/current/certs/ca.crt -X GET $APISERVER/api --header "Authorization: Bearer $TOKEN"
+```
+
+Now it should be possible to schedule the SparkPi example from the laptop with the following command
 (with 10.152.183.1 the admin's Cluster IP; just use `microk8s kubectl get svc` and look for `kubernetes`)
 
 ```
@@ -89,4 +106,5 @@ Nevertheless I haven't been able to get it running so far - and would be very in
 
 For Spark 2.4 there is a troubleshooting article found 
 [here](https://www.waitingforcode.com/apache-spark/setting-up-apache-spark-kubernetes-microk8s/read#bad_kubernetes_client_version_apache_spark_2.4.4).
+
 
