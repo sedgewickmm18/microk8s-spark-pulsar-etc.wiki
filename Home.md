@@ -140,4 +140,21 @@ Now Pulsar should be ready to receive and provide messages.
 
 #### Sending and receiving messages
 
+Follow the Pulsar tutorial, download and unpack the Pulsar binaries for the CLI.
+Edit the `conf/client.conf` file in the Pulsar directory. It should look like the following example with the class A network addresses as provided by the Pulsar proxy loadbalancer service.
+
+```
+# URL for Pulsar REST API (for admin operations)
+# For TLS:
+# webServiceUrl=https://localhost:8443/
+webServiceUrl=http://10.152.183.252:80/
+
+# URL for Pulsar Binary Protocol (for produce and consume operations)
+# For TLS:
+# brokerServiceUrl=pulsar+ssl://localhost:6651/
+brokerServiceUrl=pulsar://10.152.183.252:6650/
+```
+
+Now start the subscriber with `bin/pulsar-client consume -s sub apache/pulsar/test-topic  -n 0` and produce messages with
+`bin/pulsar-client produce apache/pulsar/test-topic  -m "---------hello apache pulsar-------" -n 10`
 
