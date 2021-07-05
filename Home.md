@@ -97,12 +97,12 @@ curl --cacert /var/snap/microk8s/current/certs/ca.crt -X GET $APISERVER/api --he
 Now it should be possible to schedule the SparkPi example from the laptop with the following command
 (with 10.152.183.1 the admin's Cluster IP; just use `microk8s kubectl get svc` and look for `kubernetes`)
 
-```
-/bin/spark-submit   --master k8s://https://10.152.183.1:16443 --deploy-mode cluster     --name spark-pi     --class org.apache.spark.examples.SparkPi     --conf spark.executor.instances=5     --conf spark.kubernetes.container.image=bde2020/spark-base:3.1.1-hadoop3.2  --conf spark.kubernetes.authenticate.caCertFile=/var/snap/microk8s/current/certs/ca.crt local:///spark/examples/jars/spark-examples_2.12-3.1.1.jar
-```
-Don't use the loop-back address for the kubernetes service.
 
-Nevertheless I haven't been able to get it running so far - and would be very interested if someone else can resolve the issue(s).
+```
+SPARK_LOCAL_IP=10.0.1.1 ./bin/spark-submit   --master k8s://https://10.152.183.1:16443 --deploy-mode cluster     --name spark-pi     --class org.apache.spark.examples.SparkPi   --conf spark.kubernetes.driver.pod.name=spark-pi-driver  --conf spark.executor.instances=5     --conf spark.kubernetes.container.image=bde2020/spark-base:3.1.1-hadoop3.2  --conf spark.kubernetes.authenticate.caCertFile=/var/snap/microk8s/current/certs/ca.crt ./examples/jars/spark-examples_2.12-3.1.1.jar
+```
+(Don't use the loop-back address for the kubernetes service.)
+
 
 For Spark 2.4 there is a troubleshooting article found 
 [here](https://www.waitingforcode.com/apache-spark/setting-up-apache-spark-kubernetes-microk8s/read#bad_kubernetes_client_version_apache_spark_2.4.4).
@@ -158,3 +158,6 @@ brokerServiceUrl=pulsar://10.152.183.252:6650/
 Now start the subscriber with `bin/pulsar-client consume -s sub apache/pulsar/test-topic  -n 0` and produce messages with
 `bin/pulsar-client produce apache/pulsar/test-topic  -m "---------hello apache pulsar-------" -n 10`
 
+### Pulsar connector
+
+https://www.waitingforcode.com/apache-pulsar/from-apache-spark-connector-to-apache-pulsar-basic-concepts/read
