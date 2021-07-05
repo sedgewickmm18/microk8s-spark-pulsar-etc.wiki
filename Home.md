@@ -108,3 +108,36 @@ For Spark 2.4 there is a troubleshooting article found
 [here](https://www.waitingforcode.com/apache-spark/setting-up-apache-spark-kubernetes-microk8s/read#bad_kubernetes_client_version_apache_spark_2.4.4).
 
 
+### Pulsar
+
+Install and initialize helm with
+
+```
+microk8s enable helm
+microk8s helm init --stable-repo-url=https://charts.helm.sh/stable --client-only
+microk8s helm init
+```
+
+Following the [Pulsar installation guide](https://pulsar.apache.org/docs/ko/kubernetes-helm/) we add the pulsar helm repository and update.
+
+Enable the 'native' kubectl command: Dump the output of `microk8s config` into `/.kube/config, edit the resulting file and make sure the kube apiserver address is either localhost or a class A network address (for which the certificate in /var/snap/microk8s/current/certs/ca.crt is valid)
+
+Now run the script `./scripts/pulsar/prepare_helm_release.sh -n pulsar -k pulsar-mini -c` followed by
+`helm install --values examples/values-minikube.yaml --set initialize=true --namespace pulsar apache/pulsar`
+
+Downloading the various pulsar images takes some time ...
+
+Afterwards exec into the pulsar toolset container and create a new pulsar tenant with `./bin/pulsar-admin tenants create apache`
+
+Follow the rest of the tutorial to create a namespace and a topic with 4 partitions. You should get 
+
+```
+root@silly-cardinal-pulsar-toolset-0:/pulsar# bin/pulsar-admin topics list-partitioned-topics apache/pulsar
+"persistent://apache/pulsar/test-topic"
+```
+
+Now Pulsar should be ready to receive and provide messages.
+
+#### Sending and receiving messages
+
+
