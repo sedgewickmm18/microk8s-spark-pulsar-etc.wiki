@@ -107,6 +107,17 @@ SPARK_LOCAL_IP=10.0.1.1 ./bin/spark-submit   --master k8s://https://10.152.183.1
 For Spark 2.4 there is a troubleshooting article found 
 [here](https://www.waitingforcode.com/apache-spark/setting-up-apache-spark-kubernetes-microk8s/read#bad_kubernetes_client_version_apache_spark_2.4.4).
 
+I'm creating a service account along with cluster role bindings for spark
+`kubectl create serviceaccount spark`
+`kubectl create clusterrolebinding spark-role --clusterrole=edit --serviceaccount=spark:spark --namespace=spark`
+
+and try a different image
+
+```
+./bin/spark-submit --name sparkpi-test1    --master k8s://https://10.152.183.1:16443   --deploy-mode cluster   --class org.apache.spark.examples.SparkPi   --conf spark.kubernetes.authenticate.driver.serviceAccountName=spark   --conf spark.executor.instances=2   --conf spark.kubernetes.container.image=jboothomas/spark-py:k8sv3.0.0   --conf spark.kubernetes.container.image.pullPolicy=Always   local:///opt/spark/examples/jars/spark-examples_2.12-3.0.0.jar
+```
+
+This works !!
 
 ### Pulsar
 
