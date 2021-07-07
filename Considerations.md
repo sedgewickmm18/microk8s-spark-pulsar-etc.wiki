@@ -11,6 +11,7 @@ Both components need to work together in 3 major scenarios:
 2. Batch mode to train models
 3. Direct data access mode to render graphs based on historic event data
 
+Because we focus on machine learning it would be desirable to have python binding, resp. a python SDK for the first two modes.
 
 ### Message Queue
 
@@ -41,7 +42,7 @@ However, we have to support stream and batch mode and want to keep the number of
 
 Both frameworks are suitable candidates, both support stream and batch mode. Also both come with python bindings (PySpark, resp. PyFlink). Also both interact in a similar way with kubernetes: A Spark or Flink application is bundled with the basic Spark or Flink image. The submit command interacts with the kubernetes API server to start a pod with this application. This pod then impersonates a Spark worker or Flink task manager.
 
-For a thorough comparison Giselle de Jongen's 2019 talk [Choosing the right tool for the job](https://www.slideshare.net/databricks/stream-processing-choosing-the-right-tool-for-the-job)
+For a thorough comparison I'd recommend Giselle de Jongen's 2019 talk [Choosing the right tool for the job](https://www.slideshare.net/databricks/stream-processing-choosing-the-right-tool-for-the-job). She focuses on two use cases, fraud detection and platform monitoring, and concludes that Spark Structured Streaming is the right tool for the fraud detection case - which is similar to our stream analytics scenario 1.
 
 <img alt="spark flink kafka" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/SparkFlinkKafka.png" height=400 width=600 />
 
