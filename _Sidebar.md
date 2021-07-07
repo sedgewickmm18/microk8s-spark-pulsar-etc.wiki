@@ -5,3 +5,7 @@
 #### Hands-On
 
 * [Hands-On](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Hands-On)
+
+#### Machine Learning on Spark
+
+* [Machine Learning on Spark](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Machine-Learning-on-Spark)
