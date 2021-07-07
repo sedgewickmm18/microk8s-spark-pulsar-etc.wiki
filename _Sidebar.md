@@ -1,6 +1,6 @@
-#### Introduction
+#### Initial Considerations
 
-* [Introduction](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Introduction)
+* [Consideration](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Considerations)
 
 #### Hands-On
 
