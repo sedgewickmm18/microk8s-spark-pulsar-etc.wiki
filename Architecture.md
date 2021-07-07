@@ -23,6 +23,9 @@ For a longer discussion, please see also the following master thesis [A Comparis
 The author evaluates Redis, Kafka and Pulsar against the following five requirements, data persistence and retention, fault  tolerance, language and container support, throughput and end-to-end latency.
 Redis doesn't allow for long-term storage of historic data, so is not a viable candidate. Kafka and Pulsar are shown to be suitable candidates with Kafka being the more mature product compared to Pulsar.
 
+**Conclusion:**
+Neither message queue framework is available as out-of-the box solution in our case, so operational costs are on par. Hence tiered storage support tips the balance in favor of Pulsar.
+
 #### Pulsar reference
 
 <img alt="dashboard example" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/UnifiedStreamBatch.png" height=400 width=600 />
