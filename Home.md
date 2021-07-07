@@ -20,7 +20,7 @@ microk8s enable dns dashboard storage ingress
 
 Again wait a bit until you can access the dashboard.
 
-<img alt="dashboard example" src="https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/blob/main/kubedashboard_example.png" height=400 width=600 />
+<img alt="dashboard example" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/kubedashboard_example.png" height=400 width=600 />
 
 Use `microk8s kubectl -n kube-system get service kubernetes-dashboard` to find the dashboard's cluster IP. Enabling the ingress service connects the kubernetes based dashboard with the workstation browser.
 
@@ -40,7 +40,7 @@ microk8s kubectl apply -f https://raw.githubusercontent.com/big-data-europe/dock
 
 Use the kubernetes dashboard to follow the deployment of both spark components. This is how it should look like (for the worker)
 
-<img alt="spark dash" src="https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/blob/main/spark_on_kube.png" height=400 width=600/>
+<img alt="spark dash" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/spark_on_kube.png" height=400 width=600/>
 
 Logs should show that both pods can make use of their cluster IPs, otherwise Spark worker and master cannot find each other. If there are any issues try to disable and re-enable kubernetes dns with `microk8s disable dns` followed by `microk8s enable dns`.
 
@@ -120,6 +120,12 @@ and try a different image
 This works !!
 
 ### Pulsar
+
+<img alt="dashboard example" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/UnifiedStreamBatch.png" height=400 width=600 />
+
+[Slideshare: How Orange Financial combat financial frauds over 50M transactions a day using Apache Pulsar](https://www.slideshare.net/streamnative/how-orange-financial-combat-financial-frauds-over-50m-transactions-a-day-using-apache-pulsar-176284080)
+
+See also the following [preview book](https://f.hubspotusercontent00.net/hubfs/6585952/OReilly%20Book%20Mastering%20Apache%20Pulsar%20-%20Cloud%20Native%20Event%20Streaming%20at%20Scale.pdf)
 
 Install and initialize helm with
 
