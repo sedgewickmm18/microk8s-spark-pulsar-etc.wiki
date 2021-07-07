@@ -35,6 +35,8 @@ Neither message queue framework is available as out-of-the box solution in our c
 
 See also the following [preview book](https://f.hubspotusercontent00.net/hubfs/6585952/OReilly%20Book%20Mastering%20Apache%20Pulsar%20-%20Cloud%20Native%20Event%20Streaming%20at%20Scale.pdf)
 
+[Background: Pulsar fault tolerance](https://www.slideshare.net/streamnative/pushing-pulsar-performance-to-the-limits-pulsar-summit-na-2021-249635565)
+
 ### Stream Processing
 
 Compared to message queue frameworks there are even more options for stream processing from the veteran Apache Storm over Apache Flink to Apache Spark. Even in the Kafka eco-system there is a stream processor with Kafka Streams that unfortunately doesn't support batch mode.
