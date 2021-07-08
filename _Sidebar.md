@@ -6,6 +6,10 @@
 
 * [Hands-On](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Hands-On)
 
+#### Pulsar Machine Learning
+
+* [Pulsar Machine Learning](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Pulsar-Machine-Learning)
+
 #### Machine Learning on Spark
 
 * [Machine Learning on Spark](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Machine-Learning-on-Spark)
