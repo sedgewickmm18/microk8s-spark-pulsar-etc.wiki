@@ -39,13 +39,27 @@ See also the following [preview book](https://f.hubspotusercontent00.net/hubfs/6
 
 ### Stream Processing
 
-Compared to message queue frameworks there are even more options for stream processing from the veteran Apache Storm over Apache Flink to Apache Spark. Even in the Kafka eco-system there is a stream processor with Kafka Streams that unfortunately doesn't support batch mode.
-However, we have to support stream and batch mode and want to keep the number of components small to cap maintenance costs. As a result we end up with Apache Spark and Apache Flink.
+Compared to message queue frameworks there are even more options for stream processing from the veteran Apache Storm over Apache Flink to Apache Spark. Even in the Kafka eco-system there is a stream processor with Kafka Streams that unfortunately doesn't support batch mode. Pulsar Functions support both, stream and batch mode, and might constitute a very light-weight alternatives to a full-blown streaming analytics platform.
+
+Let's start discussing them, i.e. Apache Spark and Flink first.
 
 Both frameworks are suitable candidates, both support stream and batch mode. Also both come with python bindings (PySpark, resp. PyFlink). Also both interact in a similar way with kubernetes: A Spark or Flink application is bundled with the basic Spark or Flink image. The submit command interacts with the kubernetes API server to start a pod with this application. This pod then impersonates a Spark worker or Flink task manager.
 
 For a thorough comparison I'd recommend Giselle de Jongen's 2019 talk [Choosing the right tool for the job](https://www.slideshare.net/databricks/stream-processing-choosing-the-right-tool-for-the-job). She focuses on two use cases, fraud detection and platform monitoring, and concludes that Spark Structured Streaming is the right tool for the fraud detection case - which is similar to our stream analytics scenario 1.
 
 <img alt="spark flink kafka" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/SparkFlinkKafka.png" height=400 width=600 />
+
+#### Pulsar
+Discussing Pulsar as light-weight alternative
+
+Although Pulsar functions are typically geared towards ETL with the likes of Spark for more complex tasks, see also here
+
+<img alt="pulsar analytics" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/PulsarOverview.png" height=300 width=600 />
+
+Reference: From the slide deck [Apache Pulsar real-time analytics](https://www.slideshare.net/Hadoop_Summit/using-apache-pulsar-to-provide-realtime-iot-analytics-on-the-edge).
+
+It supports [event windowing](https://pulsar.apache.org/docs/en/window-functions-context/) and hence can be used for IoT anomaly detection.
+
+
 
 #### Spark
