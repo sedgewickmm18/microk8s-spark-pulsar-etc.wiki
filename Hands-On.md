@@ -175,6 +175,9 @@ brokerServiceUrl=pulsar://10.152.183.252:6650/
 Now start the subscriber with `bin/pulsar-client consume -s sub apache/pulsar/test-topic  -n 0` and produce messages with
 `bin/pulsar-client produce apache/pulsar/test-topic  -m "---------hello apache pulsar-------" -n 10`
 
-### Pulsar connector
+
+### Pulsar Spark connector
+
+Since we focus on Pulsar functions first this might not be necessary
 
 https://www.waitingforcode.com/apache-pulsar/from-apache-spark-connector-to-apache-pulsar-basic-concepts/read
