@@ -27,15 +27,20 @@ The following figure shows how consumers, mostly model training and inference, a
 
 from Eugene Yan's article [Feature Stores - A Hierarchy of Needs](https://eugeneyan.com/writing/feature-stores/)
 
-#### Cassandra as feature store 
+#### Feast as feature store 
 
-Departing from [this example built on Cassandra](https://medium.com/data-for-ai/building-a-feature-store-4a2dffee17fe)
+Since Cassandra is notoriously hard to manage in a production environment, we looked for alternative columnar stores to implement a feature store. The following article [Building a Gigascale ML Feature Store with Redis, Binary Serialization, String Hashing, and Compression](https://doordash.engineering/2020/11/19/building-a-gigascale-ml-feature-store-with-redis/) makes a strong argument for Redis.
 
-we should implement a light-weight online feature store and use Pulsar functions to 
+I also looked for integration with [kubeflow for model training](https://www.kubeflow.org/docs/external-add-ons/feature-store/getting-started/) and [Openshift support](https://docs.feast.dev/v/master/feast-on-kubernetes/getting-started/install-feast/ibm-cloud-iks-with-kustomize) and got attracted by [Feast](https://feast.dev) which is backed up by Redis.
 
-* run model inference
+This figure taken from the Feast web page summarizes the functionality
+
+<img src=https://143p6r3s46y330wuikz3ok81-wpengine.netdna-ssl.com/wp-content/uploads/2021/04/feast-hero@2x_3.png heigth=50% width=50%/>
+
+The Feast online feature store will be filled by Pulsar functions. Data can be passed through [Deequ](https://github.com/awslabs/deequ) to check for expected data types, not NULL or similar to ensure data quality.
+
+Pulsar producer functions operate on the feature vectors taken from [Feast](https://feast.dev) to 
+
+* run model inference and
 * fill the historic feature store
-
-<img src=https://miro.medium.com/max/421/1*f7-GzksCIRdEzyTsBdrBxA.png>
-
 
