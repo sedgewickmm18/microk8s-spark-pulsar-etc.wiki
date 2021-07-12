@@ -39,5 +39,3 @@ we should implement a light-weight online feature store and use Pulsar functions
 <img src=https://miro.medium.com/max/421/1*f7-GzksCIRdEzyTsBdrBxA.png>
 
 
-#### Trying to get a basic linear regression in place
-
