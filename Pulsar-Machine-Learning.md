@@ -14,8 +14,6 @@ While Pulsar is state aware and supports windowing Pulsar functions operate on a
 
 Hence we need to isolate data contribution, resp. feature engineering, from inference. 
 
-From [Kafka to Pulsar](https://streamnative.io/en/blog/tech/2020-04-21-from-apache-kafka-to-apache-pulsar)
-
 #### Isolating feature production and consumption: Feature stores
 
 According to this [article](https://community.ibm.com/community/user/datascience/blogs/chan-naseeb1/2020/04/21/feature-store-data-and-ai-accelerator) feature stores are repositories that allows teams to share, discover, and use a highly curated set of features for their machine learning problems. They isolate data preparation from modeling, training and inference 
@@ -29,8 +27,16 @@ The following figure shows how consumers, mostly model training and inference, a
 
 from Eugene Yan's article [Feature Stores - A Hierarchy of Needs](https://eugeneyan.com/writing/feature-stores/)
 
-#### Simplified 
+#### Cassandra as feature store 
 
+Departing from [this example built on Cassandra](https://medium.com/data-for-ai/building-a-feature-store-4a2dffee17fe)
+
+we should implement a light-weight online feature store and use Pulsar functions to 
+
+* run model inference
+* fill the historic feature store
+
+<img src=https://miro.medium.com/max/421/1*f7-GzksCIRdEzyTsBdrBxA.png>
 
 
 #### Trying to get a basic linear regression in place
