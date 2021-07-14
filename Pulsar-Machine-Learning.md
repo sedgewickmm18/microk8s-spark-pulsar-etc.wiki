@@ -48,6 +48,6 @@ Pulsar producer functions operate on the feature vectors taken from [Feast](http
 
 For smaller number of input topics online learning provides an alternative. Packages like [Scikit-Multiflow](https://scikit-multiflow.github.io/) and its successor [River-ML](https://riverml.xyz/latest/user-guide/reading-data/) focus on online classification, regression and forecasting* while Yahoo's [Vowpal Wabbit](https://vowpalwabbit.org/) has been designed for reinforcement learning.
 
-* Online forecasting with ARIMA models became popular in the last 10 years. See [Online ARIMA Algorithms for Time Series Prediction](https://www.aaai.org/ocs/index.php/AAAI/AAAI16/paper/view/12135/11816) and [Online Forecasting and Anomaly Detection Based on the ARIMA Model](https://doi.org/10.3390/app11073194)
+*Online forecasting with ARIMA models became popular in the last 10 years. See [Online ARIMA Algorithms for Time Series Prediction](https://www.aaai.org/ocs/index.php/AAAI/AAAI16/paper/view/12135/11816) and [Online Forecasting and Anomaly Detection Based on the ARIMA Model](https://doi.org/10.3390/app11073194)
 
-
+Pangio-com provided a couple of Pulsar functions, one of them with an online classification example, look for "Naive Bayes" in their [github repo](https://github.com/pandio-com/pulsar-python-functions).
