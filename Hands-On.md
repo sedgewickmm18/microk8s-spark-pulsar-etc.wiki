@@ -155,6 +155,7 @@ root@silly-cardinal-pulsar-toolset-0:/pulsar# bin/pulsar-admin topics list-parti
 
 Now Pulsar should be ready to receive and provide messages.
 
+
 #### Sending and receiving messages
 
 Follow the Pulsar tutorial, download and unpack the Pulsar binaries for the CLI.
@@ -176,12 +177,22 @@ Now start the subscriber with `bin/pulsar-client consume -s sub apache/pulsar/te
 `bin/pulsar-client produce apache/pulsar/test-topic  -m "---------hello apache pulsar-------" -n 10`
 
 
+To specify the service url use the `--url` option like 
+
+`bin/pulsar-client --url pulsar://10.152.183.252:6650 produce apache/pulsar/test-topic  -m "---------hello apache pulsar-------" -n 10`
+
+#### Troubleshooting
+
+Following a full restart of pulsar neither bookie nor pulsar manager will come up because they cannot reconnect to Zookeeper with the now stale 'cookie'. 
+
+If you can afford losing messages in Pulsar just reinitialize bookie and pulsar manager: there are two jobs, `pulsar-bookie-init` and `pulsar-pulsar-init`. Save the job YAML with, for example, `microk8s kubectl get jobs -n pulsar silly-cardinal-pulsar-bookie-init -o yaml`, strip the YAML document of uids, delete the original job and then use `kubectl apply -f <yaml document>` to restart the job.
+Then rescale both Stateful Sets (first down to 0, then up to 1) to enforce a restart.
+
 ### Pulsar Spark connector
 
 Since we focus on Pulsar functions first this might not be necessary
 
 https://www.waitingforcode.com/apache-pulsar/from-apache-spark-connector-to-apache-pulsar-basic-concepts/read
-
 
 ### Pulsar functions
 
@@ -191,4 +202,41 @@ I started to install and configure the community edition of IntelliJ, following 
 * <sub><sup>  Lombok plugin is already installed with community edition 2012. </sup></sub>
 * <sub><sup>  Install check style plugin as it is no longer pre-installed and restart the IntelliJ </sup></sub>
 * <sub><sup>  Actually I had to run `mvn install -DskipTests` first to get it built; IntelliJ build failed with missing dependencies </sup></sub>
-* 
+
+Once you have built pulsar successfully which takes considerable time and memory we can register pulsar functions like the simple stateless one below that reads an input sentence and returns its length as a string. 
+
+```
+package mm.functions;
+import java.io.*;
+import org.apache.pulsar.functions.api.Context;
+import org.apache.pulsar.functions.api.Function;
+
+import java.util.Arrays;
+public class WordCountFunction implements Function<String, String> {
+   // This function is invoked every time a message is published to the input topic
+    @Override
+    public String process(String input, Context context) throws Exception {
+       String[] words = input.split("\\s+");
+       return Integer.toString(words.length);
+   }
+ }
+```
+To run it from the local shell, just compile it with maven and specify 
+
+```
+../pulsar/bin/pulsar-admin --admin-url http://10.152.183.252 functions localrun --jar /home/markus/src/pulsar-functions/target/wordcount-0.1.0.jar --classname mm.functions.WordCountFunction   --tenant public   --namespace default   --name word-count   --inputs persistent://public/default/sentences   --output persistent://public/default/count --broker-service-url pulsar://10.152.183.252:6650
+```
+
+Producing a simple 10 word sentence with
+
+```
+../pulsar/bin/pulsar-client --url pulsar://10.152.183.252:6650 produce public/default/sentences -m "Ich bin sehr zufrieden und völlig mit mir im Reinen"
+```
+
+yields "10" on the target topic consumed with
+
+```
+../pulsar/bin/pulsar-client --url pulsar://10.152.183.252:6650 consume  -s sub public/default/count -n 0
+```
+
+
