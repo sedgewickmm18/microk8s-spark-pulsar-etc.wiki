@@ -181,3 +181,14 @@ Now start the subscriber with `bin/pulsar-client consume -s sub apache/pulsar/te
 Since we focus on Pulsar functions first this might not be necessary
 
 https://www.waitingforcode.com/apache-pulsar/from-apache-spark-connector-to-apache-pulsar-basic-concepts/read
+
+
+### Pulsar functions
+
+I started to install and configure the community edition of IntelliJ, following the description the [Pulsar github repo](https://github.com/apache/pulsar/blob/master/README.md#setting-up-your-ide). 
+
+* <sub><sup>  Follow the instructions word by word ! </sup></sub>
+* <sub><sup>  Lombok plugin is already installed with community edition 2012. </sup></sub>
+* <sub><sup>  Install check style plugin as it is no longer pre-installed and restart the IntelliJ </sup></sub>
+* <sub><sup>  Actually I had to run `mvn install -DskipTests` first to get it built; IntelliJ build failed with missing dependencies </sup></sub>
+* 
