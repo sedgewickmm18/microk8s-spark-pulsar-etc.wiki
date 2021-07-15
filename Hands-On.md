@@ -239,4 +239,16 @@ yields "10" on the target topic consumed with
 ../pulsar/bin/pulsar-client --url pulsar://10.152.183.252:6650 consume  -s sub public/default/count -n 0
 ```
 
+#### Pulsar ML functions
+
+Pip-install river for online learning with, clone Pandio-com's pulsar-python-functions github repo and cd into the Naive Bayes classification example
+
+```
+pip3 install scikit-multiflow river phonenumbers    # phonenumbers for testing purposes
+git clone https://github.com/pandio-com/pulsar-python-functions
+cd ./pulsar-python-functions/functions/Naive_Bayes_Agrawal
+```
+
+Unfortunately there is no Python 3.9 installable for pulsar-client, so I had to build it myself. Making up for the lack of an installable the Pulsar team ships the docker-build-python3.9.sh script. I had to modify the build script with `docker build --network=host ...` and it worked without further issues. Finally I installed the libraries with `sudo python3 ./setup.py install`
+
 
