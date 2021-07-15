@@ -258,8 +258,18 @@ Adapt the following files accordingly
 * Log-consumer: `Naive_Bayes_Agrawal/test/test-log-consumer.py`
 * Producer: `Naive_Bayes_Agrawal/test/test-producer.py`
 
+Install the supporting libraries for the pulsar client with
+`pip3 install ratelimit apache-bookkeeper-client` and register the ML function with
+
+```
+python3 /home/markus/src/pulsar/pulsar-functions/instance/target/python-instance/python_instance_main.py --py /home/markus/src/pulsar-python-functions/functions/Naive_Bayes_Agrawal/src/NaiveBayesExample.py --logging_directory /home/markus/src/pulsar/logs/functions --logging_file NaiveBayesExample --logging_config_file /home/markus/src/pulsar/conf/functions-logging/logging_config.ini --instance_id 0 --function_id b96f5f77-63a9-4477-bd3d-a1ed4114bbfd --function_version dc9d7bee-ef8b-43da-9dd8-2fcad6913768 --function_details '{"tenant":"public","namespace":"default","name":"NaiveBayesExample","className":"NaiveBayesExample.NaiveBayesExample","logTopic":"persistent://public/default/log","runtime":"PYTHON","autoAck":true,"parallelism":1,"source":{"inputSpecs":{"persistent://public/default/in":{}},"cleanupSubscription":true},"sink":{"topic":"persistent://public/default/out","forwardSourceMessageProperty":true},"resources":{"cpu":1.0,"ram":"1073741824","disk":"10737418240"},"componentType":"FUNCTION"}' --pulsar_serviceurl pulsar://10.152.183.252:6650 --use_tls false --tls_allow_insecure false --hostname_verification_enabled false --max_buffered_tuples 1024 --port 40631 --metrics_port 33037 --expected_healthcheck_interval 30 --secrets_provider secretsprovider.ClearTextSecretsProvider --cluster_name local
+```
+
+pulsar-admin localrun won't work on Ubuntu because it calls python (== python 2.7) instead of python3.
+Note: The example is taken from my laptop with the specific path to NaiveBayesExample.py
+
+
 Now follow step 7 of the [playbook](https://github.com/pandio-com/pulsar-python-functions) and start consumer, log-consumer and producer.
 
 
 
-followed by the 
