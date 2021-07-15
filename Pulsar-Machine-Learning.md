@@ -51,3 +51,5 @@ For smaller number of input topics online learning provides an alternative. Pack
 *Online forecasting with ARIMA models became popular in the last 10 years. See [Online ARIMA Algorithms for Time Series Prediction](https://www.aaai.org/ocs/index.php/AAAI/AAAI16/paper/view/12135/11816) and [Online Forecasting and Anomaly Detection Based on the ARIMA Model](https://doi.org/10.3390/app11073194)
 
 Pangio-com provided a couple of Pulsar functions, one of them with an online classification example, look for "Naive Bayes" in their [github repo](https://github.com/pandio-com/pulsar-python-functions).
+
+https://blog.jcharistech.com/2021/05/20/online-machine-learning-in-python-with-river-ml-on-streaming-data/
