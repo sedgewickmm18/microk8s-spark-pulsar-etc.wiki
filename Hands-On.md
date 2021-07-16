@@ -268,8 +268,9 @@ python3 /home/markus/src/pulsar/pulsar-functions/instance/target/python-instance
 pulsar-admin localrun won't work on Ubuntu because it calls python (== python 2.7) instead of python3.
 Note: The example is taken from my laptop with the specific path to NaiveBayesExample.py
 
+Since River-ML is scikit-multiflow's successor I'm trying to port the naive Bayes example to river. I'm following the blog article [Online Machine Learning in Python with River ML on Streaming Data](https://blog.jcharistech.com/2021/05/20/online-machine-learning-in-python-with-river-ml-on-streaming-data/)
 
-Now follow step 7 of the [playbook](https://github.com/pandio-com/pulsar-python-functions) and start consumer, log-consumer and producer.
-
+<!--- Now follow step 7 of the [playbook](https://github.com/pandio-com/pulsar-python-functions) and start consumer, log-consumer and producer.
+--->
 
 
