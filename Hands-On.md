@@ -273,4 +273,78 @@ Since River-ML is scikit-multiflow's successor I'm trying to port the naive Baye
 <!--- Now follow step 7 of the [playbook](https://github.com/pandio-com/pulsar-python-functions) and start consumer, log-consumer and producer.
 --->
 
+Rewriting the Naive Bayes example for river while preserving the JSON document layout yields
+
+```
+from pulsar import Function
+import pulsar
+import json, numpy, time
+from skmultiflow.data import AGRAWALGenerator
+import pandas as pd
+from river import naive_bayes
+from river import stream
+
+import json
+import numpy as np
+
+class NaiveBayesExample(Function):
+    model = None
+
+    def __init__(self):
+        self.model = naive_bayes.GaussianNB()
+
+    # expecting payload like this
+    #  b'{"X": [[139351.65027744538, 0.0, 70.0, 1.0, 6.0, 2.0, 844385.8065109856, 24.0, 192473.63464600148]], "Y": [0]}'
+    def process(self, input, context):
+        if context is not None:
+            logger = context.get_logger()
+            context.record_metric('predict-count', 1)
+
+        arr = json.loads(input)
+
+        # turn list into dict
+        cnt = np.arange(np.array(arr['X']).size)
+        X = dict(zip(cnt,arr['X'][0]))
+
+        arr['P'] = self.model.predict_one(X)   # return a single label
+        if arr['P'] is None:
+            arr['P'] = 0
+
+        # do we have a ground truth element ?
+        if 'Y' in arr:
+            trueLabel = arr['Y'][0]   # we assume it has a single element as label
+
+            RecordSuccess = False
+            RecordFailure = False
+            if trueLabel == arr['P']:
+                RecordSuccess = True
+            else:
+                RecordFailure = True
+
+            if context is not None:
+                if RecordSuccess:
+                    context.record_metric('predict-count-success', 1)
+                if RecordFailure:
+                    context.record_metric('predict-count-failure', 1)
+
+            # learn from ground truth
+            for x, y in stream.iter_array(arr['X'], arr['Y']):
+                self.model.learn_one(x, y)
+
+        # make life easy for consumer
+        arr['P'] = [arr['P']]
+
+        if context is not None:
+            metrics = context.get_metrics()
+
+            if metrics['user_metric_predict-count-success_count'] > 0:
+                logger.info('success rate: {0}'.format((metrics['user_metric_predict-count-success_count'] / metrics['user_metric_predict-count_count']) * 100))
+            if metrics['user_metric_predict-count-failure_count'] > 0:
+                logger.info('failure rate: {0}'.format((metrics['user_metric_predict-count-failure_count'] / metrics['user_metric_predict-count_count']) * 100))
+        else:
+            print(arr)
+
+        return json.dumps(arr)
+```
+
 
