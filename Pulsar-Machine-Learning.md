@@ -52,4 +52,8 @@ For smaller number of input topics online learning provides an alternative. Pack
 
 Pangio-com provided a couple of Pulsar functions, one of them with an online classification example, look for "Naive Bayes" in their [github repo](https://github.com/pandio-com/pulsar-python-functions).
 
-https://blog.jcharistech.com/2021/05/20/online-machine-learning-in-python-with-river-ml-on-streaming-data/
+I've tried Pangio-com's Naive Bayes example and finally got it working, details are found [here](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Hands-On#pulsar-ml-functions)
+
+
+
+
