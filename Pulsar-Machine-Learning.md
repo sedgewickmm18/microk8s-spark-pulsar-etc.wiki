@@ -56,10 +56,12 @@ I've tried Pangio-com's Naive Bayes example and finally got it working, details 
 
 **Online learning** easily allows to go with a limited amount to topics.
 
-TODO: figure to explain.
+Here is how online and offline learning with Pulsar Functions come together:
 
-TODO: figure to explain how to save ~100 events in the context for anomaly detection
-(Essentially we'd turn the context into a feature store for unsupervised, non-trainable learning)
+<img alt="pulsar ML" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/PulsarOnlineLearning.png" height=70% width=70% />
+
+
+*ToDo*: figure to explain how to save ~100 events in the context for anomaly detection. In this scenario we'd turn the context into a feature store for unsupervised, non-trainable learning
 
 
 
