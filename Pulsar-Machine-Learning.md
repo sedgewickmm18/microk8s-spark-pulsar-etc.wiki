@@ -50,18 +50,20 @@ For smaller number of input topics online learning provides an alternative. Pack
 
 *Online forecasting with ARIMA models became popular in the last 10 years. See [Online ARIMA Algorithms for Time Series Prediction](https://www.aaai.org/ocs/index.php/AAAI/AAAI16/paper/view/12135/11816) and [Online Forecasting and Anomaly Detection Based on the ARIMA Model](https://doi.org/10.3390/app11073194)
 
+For more background see also [Machine Learning for Data Streams with Practical Examples in MOA](https://book.moa.cms.waikato.ac.nz/contents.html/)
+
 Pangio-com provided a couple of Pulsar functions, one of them with an online classification example, look for "Naive Bayes" in their [github repo](https://github.com/pandio-com/pulsar-python-functions).
 
 I've tried Pangio-com's Naive Bayes example and finally got it working, details are found on the Hands On page [here](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Hands-On#pulsar-ml-functions)
 
 **Online learning** easily allows to go with a limited amount to topics.
 
-Here is how online and offline learning with Pulsar Functions come together:
+Here is how online and offline learning with Pulsar Functions might come together:
 
 <img alt="pulsar ML" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/PulsarOnlineLearning.png" height=70% width=70% />
 
 
-*ToDo*: figure to explain how to save ~100 events in the context for anomaly detection. In this scenario we'd turn the context into a feature store for unsupervised, non-trainable learning
+*ToDo*: figure to explain how to save ~100 events in the context for anomaly detection. In this scenario we'd turn the context into a feature store for unsupervised, non-trainable learning.
 
 
 
