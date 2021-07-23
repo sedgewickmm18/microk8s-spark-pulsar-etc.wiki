@@ -186,7 +186,22 @@ To specify the service url use the `--url` option like
 Following a full restart of pulsar neither bookie nor pulsar manager will come up because they cannot reconnect to Zookeeper with the now stale 'cookie'. 
 
 If you can afford losing messages in Pulsar just reinitialize bookie and pulsar manager: there are two jobs, `pulsar-bookie-init` and `pulsar-pulsar-init`. Save the job YAML with, for example, `microk8s kubectl get jobs -n pulsar silly-cardinal-pulsar-bookie-init -o yaml`, strip the YAML document of uids, delete the original job and then use `kubectl apply -f <yaml document>` to restart the job.
-Then rescale both Stateful Sets (first down to 0, then up to 1) to enforce a restart.
+Then rescale both Stateful Sets (first down to 0, then up to 1) to enforce a restart with
+
+```
+microk8s kubectl -n pulsar scale --replicas=0 sts/silly-cardinal-pulsar-bookie
+microk8s kubectl -n pulsar scale --replicas=0 sts/silly-cardinal-pulsar-broker
+```
+
+followed by 
+
+```
+microk8s kubectl -n pulsar scale --replicas=1 sts/silly-cardinal-pulsar-bookie
+microk8s kubectl -n pulsar scale --replicas=1 sts/silly-cardinal-pulsar-broker
+```
+
+Then check if the corresponding pods are up and running.
+
 
 ### Pulsar Spark connector
 
