@@ -12,6 +12,9 @@ sudo snap install microk8s --classic
 
 wait a bit, and run `microk8s status` to find out if the cluster is ready.
 
+On a Mac you can use homebrew to install microk8s with `brew install ubuntu/microk8s/microk8s`, see also [here](https://microk8s.io/docs/install-alternatives). Note: I haven't tried it myself, so please let me know the results.
+
+
 Now enable services like intra-cluster name resolution, dashboard, storage and ingress with
 
 ```
