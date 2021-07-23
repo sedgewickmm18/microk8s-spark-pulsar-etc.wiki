@@ -234,7 +234,9 @@ public class WordCountFunction implements Function<String, String> {
    }
  }
 ```
-To run it from the local shell, just compile it with maven and specify 
+To compile it with maven use the following [pom-file](https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/examples/pom-file-for-wordcount), rename it to pom.xml and store it at `./`. Then store the java file as WordCountFunction.java in `./src/main/java` and run `mvn install -DskipTests`
+
+Now start the compiled function with (after adapting the location of your target jar, of course)
 
 ```
 ../pulsar/bin/pulsar-admin --admin-url http://10.152.183.252 functions localrun --jar /home/markus/src/pulsar-functions/target/wordcount-0.1.0.jar --classname mm.functions.WordCountFunction   --tenant public   --namespace default   --name word-count   --inputs persistent://public/default/sentences   --output persistent://public/default/count --broker-service-url pulsar://10.152.183.252:6650
