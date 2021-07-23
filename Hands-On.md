@@ -79,12 +79,10 @@ pod "spark-base" deleted
 
 Expose the calico network to the local laptop with
 
-`microk8s enable host-access`
+`microk8s enable host-access:ip=11.0.1.1`
 
-and equip the Spark master with a cluster IP.
-For the latter export the service definition with `microk8s kubectl get svc spark-master -o yaml > spark-master-svc`. Then delete (!) the spark master service with `microk8s kubectl delete svc spark-master`. Now choose a suitable clusterIP, i.e. find an IP in the 
-class A network (10.*.*.*) that is unused yet. Edit the spark-master-svc definition file and replace the clusterIP of None with the one
-you've just selected. Now recreate the spark master service with `microk8s kubectl create -f spark-master-svc`.
+and equip the Spark master with a cluster IP. **Note:** I've selected the non-standard IP `11.0.1.1` to avoid IP address conflicts with Deutsche Bahn WiFi login, so in general you should get away with the default IP.
+For the latter, i.e. equipping Spark master with a cluster IP, export the service definition with `microk8s kubectl get svc spark-master -o yaml > spark-master-svc`. Then delete (!) the spark master service with `microk8s kubectl delete svc spark-master`. Now choose a suitable clusterIP, i.e. find an IP in the class A network (10.*.*.*) that is unused yet. Edit the spark-master-svc definition file and replace the clusterIP of None with the one you've just selected. Now recreate the spark master service with `microk8s kubectl create -f spark-master-svc`.
 
 Furthermore we check that we have direct access to the kubernetes API server from a laptop shell with
 
