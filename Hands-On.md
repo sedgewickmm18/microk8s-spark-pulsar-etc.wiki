@@ -257,6 +257,14 @@ yields "10" on the target topic consumed with
 ../pulsar/bin/pulsar-client --url pulsar://10.152.183.252:6650 consume  -s sub public/default/count -n 0
 ```
 
+#### Pulsar functions with sliding windows
+
+
+```
+../pulsar/bin/pulsar-admin --admin-url http://10.152.183.252 functions localrun --jar /home/markus/.m2/repository/mm/functions/anomalies/anomalies/0.1.0/anomalies-0.1.0.jar --classname mm.functions.AnomalyScorer --tenant public   --namespace default   --name word-count   --inputs persistent://public/default/sentences   --output persistent://public/default/count --broker-service-url pulsar://10.152.183.252:6650 --sliding-interval-count 30  --window-length-count 60
+```
+
+
 #### Pulsar ML functions
 
 Pip-install river for online learning with, clone Pandio-com's pulsar-python-functions github repo and cd into the Naive Bayes classification example
