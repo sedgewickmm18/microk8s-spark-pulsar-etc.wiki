@@ -10,9 +10,9 @@ microk8s kubectl -n pulsar get svc silly-cardinal-pulsar-zookeeper -o json zooke
 Modify the zookeeper.json file
 ```
     "spec": {
-        "clusterIP": "10.152.183.253",
+        "clusterIP": "10.152.183.123",
         "clusterIPs": [
-            "10.152.183.253"
+            "10.152.183.123"
         ],
 ...
         "type": "LoadBalancer"
@@ -29,9 +29,16 @@ microk8s kubectl -n pulsar apply -f ../mmfunctions/zookeeper.json
 Now you can run the following commands from the pulsar directory.
 
 ```
-bin/pulsar zookeeper-shell -server 10.152.183.253:2181 ls /managed-ledgers/public/default
+bin/pulsar zookeeper-shell -server 10.152.183.123:2181 ls -R /managed-ledgers/public/default
 ```
 
+to find all known metadata entries in zookeeper. With that info we can look for the ledgers that back up a topic.
+
+
 ```
-bin/pulsar-managed-ledger-admin print-managed-ledger -zk "10.152.183.253:2181" -mlp /managed-ledgers/public/default
+../pulsar/bin/pulsar-managed-ledger-admin print-managed-ledger -zk "10.152.183.123:2181" -mlp public/default/persistent/sentences
+ledgerInfo {
+  ledgerId: 117
+  timestamp: 0
+}
 ```
