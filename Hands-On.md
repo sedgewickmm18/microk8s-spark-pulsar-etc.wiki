@@ -140,7 +140,8 @@ Following the [Pulsar installation guide](https://pulsar.apache.org/docs/ko/kube
 
 Enable the 'native' kubectl command: Dump the output of `microk8s config` into `/.kube/config, edit the resulting file and make sure the kube apiserver address is either localhost or a class A network address (for which the certificate in /var/snap/microk8s/current/certs/ca.crt is valid)
 
-Now run the script `./scripts/pulsar/prepare_helm_release.sh -n pulsar -k pulsar-mini -c` followed by
+Check out `https://github.com/apache/pulsar-helm-chart` and run the script
+ `./scripts/pulsar/prepare_helm_release.sh -n pulsar -k pulsar-mini -c` followed by
 `helm install --values examples/values-minikube.yaml --set initialize=true --namespace pulsar apache/pulsar`
 
 Downloading the various pulsar images takes some time ...
