@@ -258,15 +258,21 @@ yields "10" on the target topic consumed with
 ../pulsar/bin/pulsar-client --url pulsar://10.152.183.252:6650 consume  -s sub public/default/count -n 0
 ```
 
-#### Pulsar functions with sliding windows
+#### Pulsar ML functions with sliding windows
 
+Examples are kept in the pulsar-ml-functions subdirectory of this github repo. To build the example cd into this directory and run `mvn install`.
+
+**Caveat:** The example is built on a research asset for time series handling; just replace it with [tablesaw](https://jtablesaw.github.io/tablesaw/userguide/TimeSeries.html). Note also that the serializer/deserializer TimeSeriesDoubleSerde is non-functional.
+
+To start the function as local process just run the following command
 
 ```
-../pulsar/bin/pulsar-admin --admin-url http://10.152.183.252 functions localrun --jar /home/markus/.m2/repository/mm/functions/anomalies/anomalies/0.1.0/anomalies-0.1.0.jar --classname mm.functions.AnomalyScorer --tenant public   --namespace default   --name word-count   --inputs persistent://public/default/sentences   --output persistent://public/default/count --broker-service-url pulsar://10.152.183.252:6650 --sliding-interval-count 30  --window-length-count 60
+../pulsar/bin/pulsar-admin --admin-url http://10.152.183.252 functions localrun --output-serde-classname mm.functions.TimeSeriesDoubleSerde --jar /home/markus/.m2/repository/mm/functions/anomalies/anomalies/0.1.0/anomalies-0.1.0.jar --classname mm.functions.AnomalyScorer --tenant public   --namespace default   --name word-count   --inputs persistent://public/default/sentences   --output persistent://public/default/count --broker-service-url pulsar://10.152.183.252:6650 --sliding-interval-count 30  --window-length-count 60
 ```
 
+Note that you have to specified the size and overlap for windowed functions (with sliding-interval-count and window-length-count). Since we want to return a complex data type, TimeSeries<Double>, to the output topic we have to implement a SerDe class packaged into the same jar and let the local runner know the correct class name (with output-serde-classname).
 
-#### Pulsar ML functions
+#### Pulsar machine learning functions in python
 
 Pip-install river for online learning with, clone Pandio-com's pulsar-python-functions github repo and cd into the Naive Bayes classification example
 
