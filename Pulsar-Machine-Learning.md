@@ -48,6 +48,8 @@ Pulsar producer functions operate on the feature vectors taken from [Feast](http
 
 Sliding windows provide an alternative to feature stores with a one-to-one relationship between input/output topics and data sources. The Hands-On section [Pulsar ML with sliding windows](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Hands-On#pulsar-ml-functions-with-sliding-windows) describes an example.
 
+A very good explanation of sliding windows is found in the blog entry[Event Processing Design Patterns with Pulsar Functions](https://www.splunk.com/en_us/blog/it/event-processing-design-patterns-with-pulsar-functions.html)
+
 Actually the window is filled until the specified condition is met, for example when the function has received #window-length-count events, and then the process() methods gets control. This allows to collect enough data before computing an anomaly score over the entire window of timeseries data. The results of the anomaly scoring, window of time series data matching the length of the input window is returned to the output topic.
 
 
