@@ -44,6 +44,19 @@ Pulsar producer functions operate on the feature vectors taken from [Feast](http
 * run model inference and
 * fill the historic feature store
 
+#### ML without feature store - sliding windows
+
+Sliding windows provide an alternative to feature stores with a one-to-one relationship between input/output topics and data sources. The Hands-On section [Pulsar ML with sliding windows](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Hands-On#pulsar-ml-functions-with-sliding-windows) describes an example.
+
+Actually the window is filled until the specified condition is met, for example when the function has received #window-length-count events, and then the process() methods gets control. This allows to collect enough data before computing an anomaly score over the entire window of timeseries data. The results of the anomaly scoring, window of time series data matching the length of the input window is returned to the output topic.
+
+
+<img alt="pulsar sliding windows anomaly scoring" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/SlidingWindowsPulsar.png" height=700 width=600 />
+
+**Note** that there is a merging step required to reassemble the anomaly score segments to proper timeseries data.
+
+
+
 #### Online Learning
 
 For smaller number of input topics online learning provides an alternative. Packages like [Scikit-Multiflow](https://scikit-multiflow.github.io/) and its successor [River-ML](https://riverml.xyz/latest/user-guide/reading-data/) focus on online classification, regression and forecasting* while Yahoo's [Vowpal Wabbit](https://vowpalwabbit.org/) has been designed for reinforcement learning.
