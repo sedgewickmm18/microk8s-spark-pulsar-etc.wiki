@@ -11,6 +11,10 @@
 
 * [Pulsar Machine Learning](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Pulsar-Machine-Learning)
 
+#### Kafka Machine Learning
+
+* [Kafka Machine Learning](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Kafka-Machine-Learning)
+
 #### Machine Learning on Spark
 
 * [Machine Learning on Spark](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Machine-Learning-on-Spark)
