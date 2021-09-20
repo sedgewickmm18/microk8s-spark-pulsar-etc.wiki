@@ -25,3 +25,16 @@ Unsupervised, untrainable models like K-Means anomaly scoring are likely impleme
 I installed Strimzi, Kafka on ~~Steroids~~Kubernetes, on microk8s following the instructions laid out in [Strimzi's quickstart guide](https://strimzi.io/quickstarts/). This worked without any issues - wow !
 
 The installation creates stateful sets for Kafka and Zookeeper, along with two Operators for strimzi and the entity. For my single node microk8s installation this means Kafka comes up with two pod for Kafka and Zookeeper, enough to get the ball rolling.
+
+Installing [faust](https://faust.readthedocs.io/en/latest/introduction.html) requires a fast persistency layer, like rocksdb. Since you need python bindings just follow the instructions in [rocksdb guide](https://python-rocksdb.readthedocs.io/en/latest/installation.html) and install librocksdb-dev. On Ubuntu this amounts to `sudo apt install librocksdb-dev`
+
+**And*** this fails with
+```
+    rocksdb/_rocksdb.cpp:54079:22: warning: ‘void PyEval_InitThreads()’ is deprecated [-Wdeprecated-declarations]
+    54079 |   PyEval_InitThreads();
+          |                      ^
+```
+maybe because I'm penalized for using python 3.9.
+
+Fortunately `pip3 install faust[redis]` works flawlessly.
+
