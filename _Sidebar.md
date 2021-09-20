@@ -10,7 +10,7 @@
 #### Pulsar Machine Learning
 
 * [Pulsar Machine Learning](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Pulsar-Machine-Learning)
-* [Pulsar Machine Learning Example](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Pulsar-Machine-Learning-Example)
+* [Pulsar Machine Learning Example](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Pulsar-Machine-Learning-Example:-K-Means)
 
 #### Kafka Machine Learning
 
