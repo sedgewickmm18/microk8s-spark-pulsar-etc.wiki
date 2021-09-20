@@ -1,3 +1,14 @@
+#### Introduction
+
+Kai Wähner discusses Kafka ML scenarios in his blog entry [Streaming Machine Learning with Kafka-native Model Deployment](https://www.kai-waehner.de/blog/2020/10/27/streaming-machine-learning-kafka-native-model-server-deployment-rpc-embedded-streams/)
+
+Basically
+
+<img src=https://www.kai-waehner.de/wp-content/uploads/2020/10/Kafka-Machine-Learning-with-Model-Server-and-HTTP-RPC-1024x498.png height=50% width=50%/>
+
+#### Hands-On
+
+##### Prep Work
 
 I installed Strimzi, Kafka on ~~Steroids~~Kubernetes, on microk8s following the instructions laid out in [Strimzi's quickstart guide](https://strimzi.io/quickstarts/). This worked without any issues - wow !
 
