@@ -114,6 +114,34 @@ Now all it takes is to turn the anomaly score timeseries data into a LinkedList 
                     DoubleNode.valueOf(obs.getValue()) )));  // value as double
 ```
 
+##### Unit testing
+
+Anomaly scoring is run in a separate method that takes pulsar independent arguments, in our case a `TimeSeries<Double>` object along with hyperparameters.
+This allows to run unit tests against the scorer independently of pulsar.
+
+All it takes is to load test data in Junit's `BeforeAll` step with
+
+```        
+      ts = TimeSeries.csv(
+                        AZURE_ANOMALY_FILE,   // Azure's open sourced anomaly test file 
+                        "timestamp",
+                        true,
+                        true,
+                        ",",
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                .map(x -> Double.valueOf(x.get("value")));
+```
+call the anomaly score method directly and compare the results.
+
+<sub><sup>
+(Anomaly score above, "Raw" Test data below)
+</sub></sup>
+
+<img alt="K-Means results" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/KMeansExample.png" height=400 width=600 />
+
+
+
+
 <sub><sup>
 [1]
 Zengyou He, Xiaofei Xu, and Shengchun Deng. Discovering cluster-based local outliers. Pattern Recognition Letters, 24(9-10):1641–1650, 2003.
