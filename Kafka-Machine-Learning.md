@@ -50,9 +50,17 @@ The installation creates stateful sets for Kafka and Zookeeper, along with two O
 
 Now make sure we can reach the Kafka broker from our host. 
 
+**Caveat**: All IP addresses are just examples from my installation.
+
 1. Assign a cluster IP to the broker (you don't need that if you call Kafka from another pod)
 
-Save the output of `microk8s kubectl -n kafka get svc my-cluster-kafka-brokers -o yaml`, the configuration of the broker service, to a file. Edit this file so that an external cluster IP is assigned - following this context snippet example:
+Save the broker service config in `broker.yaml` with
+
+```
+microk8s kubectl -n kafka get svc my-cluster-kafka-brokers -o yaml > broker.yaml
+```
+
+Edit this file so that an external cluster IP is assigned - following this context snippet example:
 
 ```
   publishNotReadyAddresses: true
@@ -67,7 +75,19 @@ Save the output of `microk8s kubectl -n kafka get svc my-cluster-kafka-brokers -
   sessionAffinity: None
 ```
 
-Finally add the line
+2. **Delete** the broker service with 
+
+```
+microk8s kubectl -n kafka delete svc my-cluster-kafka-brokers
+```
+
+and recreate it with
+
+```
+microk8s kubectl -n kafka -f apply <your file>
+```
+
+3. Finally add the line
 ```
 10.152.183.176  my-cluster-kafka-0.my-cluster-kafka-brokers.kafka.svc
 ```
@@ -101,7 +121,7 @@ class Greeting(faust.Record):
     from_name: str
     to_name: str
 
-app = faust.App('hello-app', broker='kafka://10.152.183.177:9092')
+app = faust.App('hello-app', broker='kafka://10.152.183.177:9092')  ### REPLACE with your Kafka cluster IP
 topic = app.topic('my-topic', value_type=Greeting)
 
 @app.agent(topic)
@@ -121,3 +141,5 @@ then run
 ```
 faust -A faust_test worker -l info
 ```
+
+
