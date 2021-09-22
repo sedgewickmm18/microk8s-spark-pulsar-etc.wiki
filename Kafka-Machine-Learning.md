@@ -22,9 +22,59 @@ Unsupervised, untrainable models like K-Means anomaly scoring are likely impleme
 
 ##### Prep Work
 
+Make sure you have microk8s installed and the following add-ons enabled:   (From the output of `microk8s status`)
+
+```
+microk8s is running
+high-availability: no
+  datastore master nodes: 127.0.0.1:19001
+  datastore standby nodes: none
+addons:
+  enabled:
+    dashboard            # The Kubernetes dashboard
+    dns                  # CoreDNS
+    ha-cluster           # Configure high availability on the current node
+    helm                 # Helm 2 - the package manager for Kubernetes
+    host-access          # Allow Pods connecting to Host services smoothly
+    ingress              # Ingress controller for external access
+    metrics-server       # K8s Metrics Server for API access to service metrics
+    registry             # Private image registry exposed on localhost:32000
+    storage              # Storage class; allocates storage from host directory
+  disabled:
+...
+```
+
 I installed Strimzi, Kafka on ~~Steroids~~Kubernetes, on microk8s following the instructions laid out in [Strimzi's quickstart guide](https://strimzi.io/quickstarts/). This worked without any issues - wow !
 
 The installation creates stateful sets for Kafka and Zookeeper, along with two Operators for strimzi and the entity. For my single node microk8s installation this means Kafka comes up with two pod for Kafka and Zookeeper, enough to get the ball rolling.
+
+Now make sure we can reach the Kafka broker from our host. 
+
+1. Assign a cluster IP to the broker (you don't need that if you call Kafka from another pod)
+
+Save the output of `microk8s kubectl -n kafka get svc my-cluster-kafka-brokers -o yaml`, the configuration of the broker service, to a file. Edit this file so that an external cluster IP is assigned - following this context snippet example:
+
+```
+  publishNotReadyAddresses: true
+  selector:
+    strimzi.io/cluster: my-cluster
+    strimzi.io/kind: Kafka
+    strimzi.io/name: my-cluster-kafka
+  clusterIP: 10.152.183.176
+  clusterIPs:
+    - 10.152.183.176
+  type: ClusterIP
+  sessionAffinity: None
+```
+
+Finally add the line
+```
+10.152.183.176  my-cluster-kafka-0.my-cluster-kafka-brokers.kafka.svc
+```
+
+to the /etc/hosts file on your workstation.
+
+##### Installing Faust
 
 Installing [faust](https://faust.readthedocs.io/en/latest/introduction.html) requires a fast persistency layer, like rocksdb. Since you need python bindings just follow the instructions in [rocksdb guide](https://python-rocksdb.readthedocs.io/en/latest/installation.html) and install librocksdb-dev. On Ubuntu this amounts to `sudo apt install librocksdb-dev`
 
@@ -38,3 +88,36 @@ maybe because I'm penalized for using python 3.9.
 
 Fortunately `pip3 install faust[redis]` works flawlessly.
 
+##### 
+
+Trying the first Faust app
+
+Copy the following code into a file called faust_test.py
+
+```
+import faust
+
+class Greeting(faust.Record):
+    from_name: str
+    to_name: str
+
+app = faust.App('hello-app', broker='kafka://10.152.183.177:9092')
+topic = app.topic('my-topic', value_type=Greeting)
+
+@app.agent(topic)
+async def hello(greetings):
+    async for greeting in greetings:
+        print(f'Hello from {greeting.from_name} to {greeting.to_name}')
+
+@app.timer(interval=1.0)
+async def example_sender(app):
+    await hello.send(
+        value=Greeting(from_name='Faust', to_name='you'),
+    )
+```
+
+then run 
+
+```
+faust -A faust_test worker -l info
+```
