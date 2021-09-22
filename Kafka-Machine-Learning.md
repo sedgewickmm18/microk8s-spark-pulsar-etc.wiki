@@ -108,13 +108,14 @@ maybe because I'm penalized for using python 3.9.
 
 Fortunately `pip3 install faust[redis]` works flawlessly.
 
-##### 
+##### Trying the first Faust app
 
-Trying the first Faust app
+First pip install the names module, `pip install names`.
 
 Copy the following code into a file called faust_test.py
 
 ```
+import names
 import faust
 
 class Greeting(faust.Record):
@@ -131,8 +132,9 @@ async def hello(greetings):
 
 @app.timer(interval=1.0)
 async def example_sender(app):
-    await hello.send(
-        value=Greeting(from_name='Faust', to_name='you'),
+    name = names.get_full_name(gender='female')
+    await hello.send(    
+        value=Greeting(from_name=name, to_name='you'),
     )
 ```
 
