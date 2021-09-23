@@ -12,6 +12,7 @@ proceeds to the embedded model, i.e. the model exists as binary module to be ins
 
 <img src=https://www.kai-waehner.de/wp-content/uploads/2020/10/Kafka-Machine-Learning-with-Embedded-TensorFlow-Model-1024x659.png height=50% width=50%/>
 
+
 Finally he proposes the synthesis of both approaches: model server and application use Kafka topics to communicate.
 
 <img src=https://www.kai-waehner.de/wp-content/uploads/2020/10/Kafka-native-Machine-Learning-Model-Server-Seldon-1024x503.png  height=50% width=50%/>
@@ -147,3 +148,51 @@ faust -A faust_test worker -l info
 #### Real stuff
 
 Starting with the medium article [Basic stream processing using Kafka and Faust](https://abhishekbose550.medium.com/basic-stream-processing-using-kafka-and-faust-7de07ed0ea77)
+
+The scenario is made of a kafka producer sending JSON encoded messages like `{hitCount: hits=93, timestamp=1632411178.8660731, userId='16'}`
+with random "hit" number between 10 and 99 and a random user id between 15 and 20. The Kafka streaming application will receive these JSON documents, i.e hits per userId, fromc its input topic `hit_count`, will cumulate hits per userid and send the cumulated sum to its output topic `count_topic`.
+The streaming application will then receive the cumulated data from `count_topic` and display it on the console.
+
+Both components are implemented as separate asynchronous functions running in different thread.
+
+Here the source (author: Abhishek Bose, https://github.com/AbhishekBose), included for better readability:
+
+```
+import faust
+
+
+app = faust.App('hit_counter',broker="kafka://10.152.183.177:9092")
+
+class hitCount(faust.Record,validation=True):
+    hits: int
+    timestamp: float
+    userId: str
+
+
+hit_topic = app.topic("hit_count",value_type=hitCount)
+count_topic = app.topic('count_topic', internal=True, partitions=1, value_type=hitCount)
+
+hits_table = app.Table('hitCount', default=int)
+count_table = app.Table("major-count",key_type=str,value_type=int,partitions=1,default=int)
+
+# first thread: receive hit count, cumulate and send it to output topic every 20th time.
+@app.agent(hit_topic)
+async def count_hits(counts):
+    async for count in counts:
+        print(f"Data received is {count}")
+        if count.hits > 20:
+            await count_topic.send(value=count)
+
+
+# second thread: receive and display cumulated hits per userid
+@app.agent(count_topic)
+async def increment_count(counts):
+    async for count in counts:
+        print(f"Count in internal topic is {count}")
+        count_table[str(count.userId)]+=1
+        print(f'{str(count.userId)} has now been seen {count_table[str(count.userId)]} times')
+```
+
+The streaming application is started with `faust -A hit_counter worker --web-port 6067 -l info`. If stopped and restarted it repopulates the table from the Kafka changelog.
+
+
