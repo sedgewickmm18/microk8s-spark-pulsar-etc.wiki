@@ -195,4 +195,4 @@ async def increment_count(counts):
 
 The streaming application is started with `faust -A hit_counter worker --web-port 6067 -l info`. If stopped and restarted it repopulates the table from the Kafka changelog.
 
-
+We could extend this approach to implement per asset windowing, then send the "windowed" timeseries data to the analytics function.
