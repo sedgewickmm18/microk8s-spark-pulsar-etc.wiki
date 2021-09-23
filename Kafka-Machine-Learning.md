@@ -144,4 +144,6 @@ then run
 faust -A faust_test worker -l info
 ```
 
+#### Real stuff
 
+Starting with the medium article [Basic stream processing using Kafka and Faust](https://abhishekbose550.medium.com/basic-stream-processing-using-kafka-and-faust-7de07ed0ea77)
