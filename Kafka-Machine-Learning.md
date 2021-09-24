@@ -196,3 +196,194 @@ async def increment_count(counts):
 The streaming application is started with `faust -A hit_counter worker --web-port 6067 -l info`. If stopped and restarted it repopulates the table from the Kafka changelog.
 
 We could extend this approach to implement per asset windowing, then send the "windowed" timeseries data to the analytics function.
+
+#### More complex now
+
+Same hit counter as before
+```
+import faust
+import json
+from typing import Set
+from faust.types import AppT, TP
+
+import numpy as np
+import scipy as sp
+from scipy import stats
+
+
+app = faust.App('hit_counter',broker="kafka://10.152.183.177:9092")
+
+
+class hitCount(faust.Record,validation=True):
+    hits: int
+    maxval: float
+    timestamp: float
+    userId: str
+
+
+hit_topic = app.topic("hit_count", partitions=8, value_type=hitCount)
+count_topic = app.topic('count_topic', internal=True, partitions=8, value_type=hitCount)
+
+hits_table = app.Table('hitCount', partitions=8, key_type=str,value_type=str,default=str)
+count_table = app.Table("major-count",key_type=str,value_type=float,partitions=1,default=float)
+
+@app.on_configured.connect
+def configure(app, conf, **kwargs):
+    #conf.broker = os.environ.get('FAUST_BROKER')
+    #conf.store = os.environ.get('STORE_URL')
+    print(f'App {app} has been configured.')
+    #print(f'Conf {conf}')
+
+#@app.on_after_configured.connect
+#def after_configuration(app, **kwargs):
+#    print(f'App {app} has been configured.')
+
+
+@app.agent(hit_topic)
+async def count_hits(hits):
+    async for hit in hits:
+        print(f"Data received is {hit}")
+
+        # get old value from table
+        descriptor = None
+        try:
+            descriptor = json.loads(hits_table[str(hit.userId)])
+        except Exception:
+            descriptor = {}
+            descriptor[hit.userId] = []
+
+        # append new value
+        descriptor[hit.userId].append(hit.hits)
+        print (descriptor[hit.userId])
+        if len(descriptor[hit.userId]) > 20:
+            a = np.amax(np.abs(sp.stats.zscore(descriptor[hit.userId])))
+            hit.maxval = max(hit.maxval, a)
+            print('Send ', hit.maxval)
+            await count_topic.send(value=hit)
+            descriptor[hit.userId] = []
+        hits_table[str(hit.userId)] = json.dumps(descriptor)
+
+
+@app.agent(count_topic)
+async def increment_count(counts):
+    print ('Received ', counts)
+    async for count in counts:
+        print(f"Count in internal topic is {count}")
+        count_table[str(count.userId)]+=1
+        print(f'{str(count.userId)} has now been seen {count_table[str(count.userId)]} times')
+```
+
+but this time we collect the data from the `hit-count` topic in a Kafka changelog backed table until we have 20 elements, then we compute the  z-score (normalized standard deviation) and send the max score to the next topic. The idea is to find limitations with regard to typical analytics python packages.
+Furthermore we test basic fault tolerance.
+
+Running the example immediately crashes because the changelog topics (for "hit" and "count") have 8 partitions while the I/O topics have just one. So I started to look for a Kafka UI to manage topics - see the appendix for more.
+
+I deleted all topics related to the fault application and recreated them on 8 partitions manually.
+
+<img alt="Topic in Kafdrop" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/KafdropFaust.png" width=50% height=50%>
+
+
+Afterwards starting the application worked fine.
+
+Sending data and interrupting the application looks as shown here
+
+```
+[2021-09-24 18:00:09,060] [776868] [INFO] [^---Recovery]: Seek stream partitions to committed offsets. 
+[2021-09-24 18:00:09,072] [776868] [INFO] [^---Recovery]: Worker ready 
+[2021-09-24 18:00:09,072] [776868] [INFO] [^Worker]: Ready 
+[2021-09-24 18:00:12,994] [776868] [WARNING] Data received is <hitCount: hits=36, maxval=0.0, timestamp=1632499212.9865913, userId='15'> 
+[2021-09-24 18:00:12,994] [776868] [WARNING] {"15": []} 
+[2021-09-24 18:00:12,995] [776868] [WARNING] [36] 
+[2021-09-24 18:00:41,059] [776868] [WARNING] Data received is <hitCount: hits=11, maxval=0.0, timestamp=1632499241.0512257, userId='15'> 
+[2021-09-24 18:00:41,059] [776868] [WARNING] {"15": [36]} 
+[2021-09-24 18:00:41,059] [776868] [WARNING] [36, 11] 
+^C-INT- -INT- -INT- -INT- -INT- -INT-
+[2021-09-24 18:00:53,681] [776868] [INFO] [^Worker]: Signal received: Signals.SIGINT (2) 
+[2021-09-24 18:00:53,682] [776868] [INFO] [^Worker]: Stopping... 
+[2021-09-24 18:00:53,683] [776868] [INFO] [^-App]: Stopping... 
+[2021-09-24 18:00:53,684] [776868] [INFO] [^---Fetcher]: Stopping... 
+```
+
+Now the table has two elements, I'm restarting the Faust application and send it a single message to the input topic.
+
+```
+[2021-09-24 18:01:02,036] [779124] [INFO] [^---Recovery]: Worker ready 
+[2021-09-24 18:01:02,036] [779124] [INFO] [^Worker]: Ready 
+[2021-09-24 18:01:04,144] [779124] [WARNING] Data received is <hitCount: hits=12, maxval=0.0, timestamp=1632499264.1353946, userId='15'> 
+[2021-09-24 18:01:04,144] [779124] [WARNING] {"15": [36, 11]} 
+[2021-09-24 18:01:04,144] [779124] [WARNING] [36, 11, 12] 
+```
+
+So there are now three elements in the array. I'm stopping it again and send it a single message while it's stopped. Then I restart it and **it doesn't work**.
+
+
+Hmm, I see that there are a lot of messages in the 8 partitions of the changelog - and they are different per partition.
+
+<img alt="Messages in changelog topic in Kafdrop" src="https://raw.githubusercontent.com/sedgewickmm18/microk8s-spark-pulsar-etc/main/images/KafdropChangelog.png" width=50% height=50%>
+
+That might the reason fault tolerance fails for now.
+
+
+##### Appendix: Installing a Kafka Dashboard
+
+I opted for [KafDrop](https://github.com/obsidiandynamics/kafdrop) from Obsidian Dynamics.
+
+<img src="https://raw.githubusercontent.com/obsidiandynamics/kafdrop/master/docs/images/overview.png" width=50% height=50%>
+
+So I extracted the code, enabled helm3 on microk8s and installed the helm chart (make sure to set --namespace) with
+
+```
+git clone https://github.com/obsidiandynamics/kafdrop && cd kafdrop
+microk8s enable helm3
+microk8s helm3 upgrade -i kafdrop chart --namespace kafka --set image.tag=3.28.0-SNAPSHOT --set kafka.brokerConnect='10.152.183.177:9092'  --set server.servlet.contextPath="/"   --set cmdArgs="--message.format=AVRO --schemaregistry.connect=http://localhost:8080"
+```
+
+Unfortunately kafdrop is installed with a NodePort service, so I had to dump the service configuratio for kafdrop, delete it and recreate it as ClusterIP with kubectl apply.
+
+The service YAML should look like the document below:
+
+```
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: kafdrop
+      meta.helm.sh/release-namespace: kafka
+    creationTimestamp: "2021-09-24T13:47:00Z"
+    labels:
+      app.kubernetes.io/instance: kafdrop
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: kafdrop
+      helm.sh/chart: kafdrop-0.1.0
+    name: kafdrop
+    namespace: kafka
+    resourceVersion: "3574606"
+    selfLink: /api/v1/namespaces/kafka/services/kafdrop
+    uid: 7bc73f4a-38bb-460a-a111-3417eb3f1783
+  spec:
+    ports:
+    - name: tcp-ctrlplane
+      protocol: TCP
+      port: 9000
+      targetPort: 9000
+    clusterIP: 10.152.183.184
+    clusterIPs:
+    - 10.152.183.184
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    selector:
+      app.kubernetes.io/instance: kafdrop
+      app.kubernetes.io/name: kafdrop
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+kind: List
+metadata:
+  resourceVersion: ""
+  selfLink: ""
+```
+
