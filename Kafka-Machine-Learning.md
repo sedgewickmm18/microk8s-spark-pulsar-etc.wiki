@@ -323,6 +323,8 @@ Hmm, I see that there are a lot of messages in the 8 partitions of the changelog
 
 That might the reason fault tolerance fails for now.
 
+I deleted all application topics and recreated them using a single partition only. And then **it works**. Phew !
+
 
 ##### Appendix: Installing a Kafka Dashboard
 
