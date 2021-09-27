@@ -325,8 +325,19 @@ That might the reason fault tolerance fails for now.
 
 I deleted all application topics and recreated them using a single partition only. And then **it works**. Phew !
 
+#### Using SpectralAnomalyScore
 
-##### Appendix: Installing a Kafka Dashboard
+I've extended the kafka message producer to send JSON encoded time series events like
+
+```
+{'temperature':24.42793794825654, 'maxval': 0.0, 'timestamp': '2021-09-27 14:20:26.560577', 'assetId'='15'}
+```
+
+the corresponding Faust app collects this data and keeps track of it in a Kafka topic backed table until we have at least 60 unprocessed messages for a given assetId. Then it transforms the list of events into a pandas dataframe and passes it to `SpectralAnomalyScore`.
+
+
+
+#### Appendix: Installing a Kafka Dashboard
 
 I opted for [KafDrop](https://github.com/obsidiandynamics/kafdrop) from Obsidian Dynamics.
 
