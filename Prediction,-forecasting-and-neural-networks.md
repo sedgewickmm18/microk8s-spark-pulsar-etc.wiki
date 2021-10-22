@@ -16,12 +16,12 @@ with the three weight matrices W<sub>aa</sub>, W<sub>ax</sub> and W<sub>ya</sub>
 As far as I tell from the [keras github](https://github.com/keras-team/keras/blob/v2.6.0/keras/layers/recurrent.py#L189-L993) the Keras SimpleRNN implementation simplifies the last line to `yt_pred = a`.
 
 
-
-
-The default mode of pyrenn is using real time recurrent learning (RTRL), passing all training data to the recurrent neural net and using optimization to find the best combination of weights and biases. Optimization in pyrenn is based on second level methods related to the classical Newton method, the default method is Levenberg-Marquardt that turned out to be quite efficient with fast training times.
+pyrenn by default employs real time recurrent learning (RTRL): all training data is passed to the recurrent neural net in a single pass, then the best combination of weight matrices and biases vectors is computed using optimization against the L2-norm of the difference between actual and network output. See [here](https://cnl.salk.edu/~schraudo/teach/NNcourse/rtrl.html) for some of the math. Optimization in pyrenn is based on second level methods related to the classical Newton method, the default method is Levenberg-Marquardt that turned out to be quite efficient with fast training times. Obviously this only works for small networks.
 
 The well-known open source deep learning frameworks do not support RTRL out of the box<sup>__*__</sup>, but truncated back propagation through time (TBPTT) should do as well. Actually you train to predict future values from snippets with a given length determined by the models batch shape - in the bike sharing example it's `(None, 10, 4)`. So the model only includes the last 10 values to predict and ignores the rest, hence back propagation through time is truncated. 
-See d2l.ai on [RNN and BPTT](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html) and the blog entry [RNN behind the scene](https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html) for more on that topic.
+See d2l.ai on [RNN and BPTT](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html) and also the blog entry [RNN behind the scene](https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html) for more on that topic.
+
+
 
 Since second-level optimization worked well in the Cognio case we might try and experiment with
 https://github.com/fabiodimarco/tf-levenberg-marquardt
