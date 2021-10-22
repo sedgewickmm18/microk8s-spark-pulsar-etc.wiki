@@ -1,0 +1,44 @@
+### Introduction
+
+For a customer case we developed a fully connected RNN model with 4 layers using the `pyrenn` package that performed much better than SARIMA and a bit better than the lightGBM gradient booster. Unfortunately, pyrenn is GPL'd, and we need an implementation with a less restrictive license. 
+
+Usng RNN for modeling time series data is supported by a wealth of papers dealing with time series data regression, forecasting and classification.  
+
+Basically an RNN layer constitutes of a set of cells where the hidden state of a cell is fed to subsequent cells along with the input data. Each cell basically implements the following two formulas
+
+```
+    # compute next activation state using the formula given above
+    a = activation_function(np.dot(Waa, a_prev) + np.dot(Wax, xt) + ba)
+    # compute output of the current cell using the formula given above
+    yt_pred = g(np.dot(Wya, a) + by)
+```
+with the three weight matrices W<sub>aa</sub>, W<sub>ax</sub> and W<sub>ya</sub>, the bias vectors b<sub>a</sub> and b<sub>y</sub>, a_prev the hidden state from the previous cell, x<sub>t</sub> the actual input value, a the current cell's hidden state and final yt_pred the RNN cell's output.
+As far as I tell from the [keras github](https://github.com/keras-team/keras/blob/v2.6.0/keras/layers/recurrent.py#L189-L993) the Keras SimpleRNN implementation simplifies the last line to `yt_pred = a`.
+
+
+
+
+The default mode of pyrenn is using real time recurrent learning (RTRL), passing all training data to the recurrent neural net and using optimization to find the best combination of weights and biases. Optimization in pyrenn is based on second level methods related to the classical Newton method, the default method is Levenberg-Marquardt that turned out to be quite efficient with fast training times.
+
+The well-known open source deep learning frameworks do not support RTRL out of the box<sup>__*__</sup>, but truncated back propagation through time (TBPTT) should do as well. Actually you train to predict future values from snippets with a given length determined by the models batch shape - in the bike sharing example it's `(None, 10, 4)`. So the model only includes the last 10 values to predict and ignores the rest, hence back propagation through time is truncated. 
+See d2l.ai on [RNN and BPTT](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html) and the blog entry [RNN behind the scene](https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html) for more on that topic.
+
+Since second-level optimization worked well in the Cognio case we might try and experiment with
+https://github.com/fabiodimarco/tf-levenberg-marquardt
+
+I've applied it to an example where it works well
+https://github.com/sedgewickmm18/mmfunctions/blob/master/BikeSharing-V3-LM.ipynb
+(it covers all data preparation steps, scaling, one-hot encoding, etc.)
+
+It tends to save training time, but whether it matters in the end is not yet clear to me.
+
+* it can be done, though.
+https://github.com/marcelomatheusgauy/optimal_kronecker_approximation
+Code related to https://arxiv.org/pdf/1805.10842.pdf
+
+
+### References
+https://www.tensorflow.org/guide/keras/rnn
+https://towardsdatascience.com/a-practical-guide-to-rnn-and-lstm-in-keras-980f176271bc
+https://datascience-enthusiast.com/DL/Building_a_Recurrent_Neural_Network-Step_by_Step_v1.html
+https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html
