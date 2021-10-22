@@ -21,16 +21,25 @@ pyrenn by default employs real time recurrent learning (RTRL): all training data
 The well-known open source deep learning frameworks do not support RTRL out of the box<sup>__*__</sup>, but truncated back propagation through time (TBPTT) should do as well. Actually you train to predict future values from snippets with a given length determined by the models batch shape - in the bike sharing example it's `(None, 10, 4)`. So the model only includes the last 10 values to predict and ignores the rest, hence back propagation through time is truncated. 
 See d2l.ai on [RNN and BPTT](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html) and also the blog entry [RNN behind the scene](https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html) for more on that topic.
 
+### Hands-On
 
+Since second-level optimization worked well in our customer case I looked around for examples on top of one of the deep learning frameworks and found [Fabio's example code](https://github.com/fabiodimarco/tf-levenberg-marquardt) with a permissive license.
 
-Since second-level optimization worked well in the Cognio case we might try and experiment with
-https://github.com/fabiodimarco/tf-levenberg-marquardt
+Code like the following example is definitively easier to read and understand than having to compute Jacobians layer by layer with hard-coded activation functions like this `np.dot(np.dot(S[q,u,l],LW[l,m,0]),np.diag(1-(np.tanh(n[q,m]))**2))`
+```
+        jacobians = tape.jacobian(
+            residuals,
+            self.model.trainable_variables)
+```
 
-I've applied it to an example where it works well
-https://github.com/sedgewickmm18/mmfunctions/blob/master/BikeSharing-V3-LM.ipynb
-(it covers all data preparation steps, scaling, one-hot encoding, etc.)
+See [Fabio's repository](https://github.com/fabiodimarco/tf-levenberg-marquardt) for more background and an example notebook where he shows that this second level optimizer beats first level Adam on curve fitting a damped sine curve.
 
-It tends to save training time, but whether it matters in the end is not yet clear to me.
+So I wanted to apply this approach to a typical prediction case. I came across Haydar Özler and Tankut Tekeli's example that starts with a well known prediction case used as typical DS exercise.
+Their notebook has been made available on github in repository [bike sharing prediction with RNN](https://github.com/haydarozler/bike-sharing-prediction-with-RNN). I departed from that because they did all the heavy lifting of exploring and preparing the data, from utting out an outlier over scaling to one-hot encoding of day-of-week etc.
+Second level optimization tends to save training time, but whether it's worth the effort in the end is not yet clear to me.
+See [here](https://github.com/sedgewickmm18/mmfunctions/blob/master/BikeSharing-V3-LM.ipynb) for the slightly modified bike sharing prediction example.
+
+#### Footnotes
 
 * it can be done, though.
 https://github.com/marcelomatheusgauy/optimal_kronecker_approximation
@@ -38,7 +47,8 @@ Code related to https://arxiv.org/pdf/1805.10842.pdf
 
 
 ### References
-https://www.tensorflow.org/guide/keras/rnn
-https://towardsdatascience.com/a-practical-guide-to-rnn-and-lstm-in-keras-980f176271bc
-https://datascience-enthusiast.com/DL/Building_a_Recurrent_Neural_Network-Step_by_Step_v1.html
-https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html
+
+* https://raw.githubusercontent.com/keras-team/keras/v2.6.0/keras/layers/recurrent.py
+* https://towardsdatascience.com/a-practical-guide-to-rnn-and-lstm-in-keras-980f176271bc
+* https://datascience-enthusiast.com/DL/Building_a_Recurrent_Neural_Network-Step_by_Step_v1.html
+* https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html
