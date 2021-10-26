@@ -16,7 +16,29 @@ with the three weight matrices W<sub>aa</sub>, W<sub>ax</sub> and W<sub>ya</sub>
 As far as I tell from the [keras github](https://github.com/keras-team/keras/blob/v2.6.0/keras/layers/recurrent.py#L189-L993) the Keras SimpleRNN implementation simplifies the last line to `yt_pred = a`.
 
 
-pyrenn by default employs real time recurrent learning (RTRL): all training data is passed to the recurrent neural net in a single pass, then the best combination of weight matrices and biases vectors is computed using optimization against the L2-norm of the difference between actual and network output. See [here](https://cnl.salk.edu/~schraudo/teach/NNcourse/rtrl.html) for some of the math. Optimization in pyrenn is based on second level methods related to the classical Newton method, the default method is Levenberg-Marquardt that turned out to be quite efficient with fast training times. Obviously this only works for small networks.
+pyrenn by default employs real time recurrent learning (RTRL): all training data is passed to the recurrent neural net in a single pass, then the best combination of weight matrices and biases vectors is computed using optimization against the L2-norm of the difference between actual and network output. See [here](https://cnl.salk.edu/~schraudo/teach/NNcourse/rtrl.html) for some of the math. Optimization in pyrenn is based on second level methods related to the classical Newton method, the default method is Levenberg-Marquardt that turned out to be quite efficient with fast training times. Obviously this works for small networks only.
+
+In short for a least square problem like 
+
+<img src="https://latex.codecogs.com/gif.latex?F(x) = \Sigma_{i} [f_{k}(x)]^2" /> 
+
+with f<sub>k</sub> depending on the weights and bias of the network.
+
+With _J_<sub>k</sub> denoting the Jacobian of the _f_<sub>k</sub> Levenberg-Marquardt searches in the direction given by the solution _p_ of
+
+<img src="https://latex.codecogs.com/gif.latex?(J^{T}J + \lambda I)p_{k} = J^{T} f_{k}" /> 
+
+lambda<sub>k</sub> is an adjustable parameter for the step rate (like ADAM), I the identity diagonal matrix. The Fletcher approach substitutes I with 
+
+<img src="https://latex.codecogs.com/gif.latex?(J^{T}J + \lambda diag(J^{T}J))p_{k} = J^{T} f_{k}" /> 
+
+Please see [The Levenberg-Marquardt algorithm for nonlinear least squares curve-fitting problems](https://people.duke.edu/~hpgavin/ce281/lm.pdf) for a concise description of the method and numeric implementations.
+
+
+
+![equ](https://latex.codecogs.com/gif.latex?(J^{T}J + \lambda)
+
+$(J^{T}J + \lambda I)p_{k} = J^{T} f_{k}$
 
 The well-known open source deep learning frameworks do not support RTRL out of the box<sup>__*__</sup>, but truncated back propagation through time (TBPTT) should do as well. Actually you train to predict future values from snippets with a given length determined by the models batch shape - in the bike sharing example it's `(None, 10, 4)`. So the model only includes the last 10 values to predict and ignores the rest, hence back propagation through time is truncated. 
 See d2l.ai on [RNN and BPTT](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html) and also the blog entry [RNN behind the scene](https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html) for more on that topic.
