@@ -34,17 +34,21 @@ Code like the following example is definitively easier to read and understand th
 
 See [Fabio's repository](https://github.com/fabiodimarco/tf-levenberg-marquardt) for more background and an example notebook where he shows that this second level optimizer beats first level Adam on curve fitting a damped sine curve.
 
-So I wanted to apply this approach to a typical prediction case. I came across Haydar Özler and Tankut Tekeli's example that starts with a well known prediction case used as typical DS exercise.
-Their notebook has been made available on github in repository [bike sharing prediction with RNN](https://github.com/haydarozler/bike-sharing-prediction-with-RNN). I departed from that because they did all the heavy lifting of exploring and preparing the data, from utting out an outlier over scaling to one-hot encoding of day-of-week etc.
-Second level optimization tends to save training time, but whether it's worth the effort in the end is not yet clear to me.
-See [here](https://github.com/sedgewickmm18/mmfunctions/blob/master/BikeSharing-V3-LM.ipynb) for the slightly modified bike sharing prediction example.
+So I wanted to apply this approach to a typical prediction case. I came across Haydar Özler and Tankut Tekeli's example that deals with a well known prediction case often used as DS exercise.
+
+Their notebook has been made available on github in repository [bike sharing prediction with RNN](https://github.com/haydarozler/bike-sharing-prediction-with-RNN). I departed from that because they did all the heavy lifting of exploring and preparing the data, from cutting out an outlier over scaling to one-hot encoding of day-of-week etc.
+
+Second level optimization tends to save training time, this is quite apparent in Fabio's damped sine curve example. However, his second example is a tie between Adam and Levenberg-Marquardt and it appears to be the same for the BikeSharing example. Here second order training is quite faster at the expense of accuracy.
+
+See [here](https://github.com/sedgewickmm18/mmfunctions/blob/master/BikeSharing-V3-LM.ipynb) for the slightly modified bike sharing demand prediction example.
+
+### 
 
 #### Footnotes
 
-* it can be done, though.
-https://github.com/marcelomatheusgauy/optimal_kronecker_approximation
-Code related to https://arxiv.org/pdf/1805.10842.pdf
+* it can be done, though. 
 
+See [Approximating Real-Time Recurrent Learning with Random Kronecker Factors](https://arxiv.org/pdf/1805.10842.pdf) with code in [this](https://github.com/marcelomatheusgauy/optimal_kronecker_approximation) github repo.
 
 ### References
 
