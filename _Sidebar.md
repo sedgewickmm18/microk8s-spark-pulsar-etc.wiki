@@ -6,6 +6,7 @@
 
 * [Hands-On](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Hands-On)
 * [Troubleshooting](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Troubleshooting-Pulsar)
+* [Neural networks](https://github.com/sedgewickmm18/microk8s-spark-pulsar-etc/wiki/Prediction,-forecasting-and-neural-networks)
 
 #### Pulsar Machine Learning
 
