@@ -36,10 +36,6 @@ Please see [The Levenberg-Marquardt algorithm for nonlinear least squares curve-
 
 
 
-![equ](https://latex.codecogs.com/gif.latex?(J^{T}J + \lambda)
-
-$(J^{T}J + \lambda I)p_{k} = J^{T} f_{k}$
-
 The well-known open source deep learning frameworks do not support RTRL out of the box<sup>__*__</sup>, but truncated back propagation through time (TBPTT) should do as well. Actually you train to predict future values from snippets with a given length determined by the models batch shape - in the bike sharing example it's `(None, 10, 4)`. So the model only includes the last 10 values to predict and ignores the rest, hence back propagation through time is truncated. 
 See d2l.ai on [RNN and BPTT](https://d2l.ai/chapter_recurrent-neural-networks/bptt.html) and also the blog entry [RNN behind the scene](https://fairyonice.github.io/Understand-Keras%27s-RNN-behind-the-scenes-with-a-sin-wave-example.html) for more on that topic.
 
