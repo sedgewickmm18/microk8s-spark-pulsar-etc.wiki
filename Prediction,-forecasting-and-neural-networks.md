@@ -30,10 +30,9 @@ With _J_<sub>k</sub> denoting the Jacobian of the _f_<sub>k</sub> Levenberg-Marq
 
 lambda<sub>k</sub> is an adjustable parameter for the step rate (like ADAM), I the identity diagonal matrix. The Fletcher approach substitutes I with 
 
-<img src="https://latex.codecogs.com/gif.latex?(J^{T}J + \lambda diag(J^{T}J))p_{k} = J^{T} f_{k}" /> 
+<img src="https://latex.codecogs.com/gif.latex?(J^{T}J + \lambda diag(J^{T}J))p_{k} = J^{T} f_{k}" /> <br />
 
-Please see [The Levenberg-Marquardt algorithm for nonlinear least squares curve-fitting problems](https://people.duke.edu/~hpgavin/ce281/lm.pdf) for a concise description of the method and numeric implementations.
-
+For a deeper dive into that topic consult ["The Levenberg-Marquardt algorithm for nonlinear least squares curve-fitting problems"](https://people.duke.edu/~hpgavin/ce281/lm.pdf). This article also deals with numeric implementation of this optimization method.
 
 
 The well-known open source deep learning frameworks do not support RTRL out of the box<sup>__*__</sup>, but truncated back propagation through time (TBPTT) should do as well. Actually you train to predict future values from snippets with a given length determined by the models batch shape - in the bike sharing example it's `(None, 10, 4)`. So the model only includes the last 10 values to predict and ignores the rest, hence back propagation through time is truncated. 
